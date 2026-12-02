@@ -33,6 +33,7 @@ Python teaching examples for the master's course **Engineering Agentic AI System
 - [One attention head, up close](exercises/one_head/README.md): an exercise for 15 to 30 minutes on your own. Predict and explore what one head of GPT-2 small does, then write parts of it in `attention_lab`, where `uv run my-head` checks your code, with or without the model downloaded.
 - [Inside NumPy](exercises/numpy_inside/README.md): an exercise on your own, alongside the session of 26 November; do it first. What an array is in memory, views and copies, and why one `@` beats a Python loop, measured with `uv run numpy-timings`; `uv run my-numpy-inside` checks and times your code. Six parts, about 100 to 120 minutes.
 - [NumPy for the attention lab](exercises/numpy_for_attention/README.md): the second exercise of that session. The NumPy that `gpt2.py` uses, on the lab's own arrays, in the Python REPL and in `attention_lab`, where `uv run my-numpy` checks your code on the tiny GPT-2, without a download. Parts A to D take 50 to 70 minutes, part E 20 to 30 minutes more.
+- [HumanEval+ comparison](exercises/humaneval_compare/README.md): the second group exercise, introduced in class and mostly homework for about a week. Each group turns its repository into a small HumanEval+ comparison, starting from version 2 of the token viewer's template: Nemotron's answers beside GPT-4's published ones, graded with the dataset's unit tests by a runner the group writes itself, task by task on a page. The task sheet says what to deliver and how the presentation works.
 
 ## Start here
 
@@ -159,6 +160,9 @@ engineering_agentic_ai_systems_hs_aalen/
             README.md            the task sheet; the starter is in attention_lab
         numpy_for_attention/
             README.md            the task sheet; the starter is in attention_lab
+        humaneval_compare/
+            README.md            the task sheet
+            samples/             one task, HumanEval/0, with two answers
 ```
 
 Each example owns its Python environment and dependencies. There is no root Python project; run uv commands from the example's folder, `llm_inference`, `token_lab` or `attention_lab`. An exercise's folder holds its task sheet and samples; the code a group starts from is a template repository of its own. A short exercise on one of the projects is the exception: its starter is part of that project, such as `attention_lab/src/eaas_attention_lab/exercises/my_head.py`, so that it uses the project's environment and downloaded model. Additional examples can be added as the course develops.
