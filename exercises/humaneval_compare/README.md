@@ -12,7 +12,7 @@ The exercise is introduced in class; most of it is homework, for about a week. Y
 
 Seven questions run through the exercise. The introduction in class discusses them before you start, and each step below answers part of them. You do not answer them separately: the decisions in your README answer them step by step, and questions 6 and 7 only if you choose their menu items; step 3's check that thinking stayed off is for every group.
 
-1. **How do the tasks get through a model?** Which format you read them from, how a task becomes a request, and how the code comes back out of the answer: step 1 with the echo, step 2 for cutting the code out, step 3 with Nemotron, and the menu item with tasks of your own.
+1. **How do the tasks get through a model?** Which format you read them from, how a task becomes a request, and how the code comes back out of the answer: step 1 with the echo, step 2 for cutting the code out, step 3 with Nemotron, and the menu item with tasks of your own. In class, too: how does a coding agent such as Claude Code get code into a file without cutting it out of text?
 2. **How do you store what comes back,** when every provider and model answers a little differently, a request fails or a run is interrupted? Steps 1, 3 and 4.
 3. **How do you run the dataset's unit tests** on an answer, and how safely? Step 2.
 4. **What do you store, under which identity, and what must never go into a run?** And where does the first exercise's MVC still fit? Steps 1 to 4, and `HUMANEVAL.md`, section 1.
@@ -43,7 +43,8 @@ In WSL, do all of this inside WSL, in the WSL file system, and never share `.ven
 ## What the course repository gives you
 
 - **The providers.** [llm_inference](../../llm_inference/README.md) shows how the course reaches NVIDIA Build and OpenRouter, with Requests and with the OpenAI SDK, and how a key is read from a private `.env` file. Your key goes into your repository's `backend/.env`, which Git ignores; never into code, a prompt or a run you share.
-- **The data.** `backend/sources.toml` in the starter pins every file the comparison downloads, with its URL, size and SHA-256: three files of HumanEval+ v0.1.10, the shared run, and two more sample sets for the menu. Nothing is re-hosted; download each file yourselves and check it.
+- **The data.** `backend/sources.toml` in the starter pins every file the comparison downloads, with its URL, size and SHA-256: three files of HumanEval+ v0.1.10, the shared run, and two more sample sets for the menu. Nothing is re-hosted apart from the one task in `samples/`; download each file yourselves and check it.
+- **One task on its way to the tests.** [samples/](samples/) holds HumanEval/0 as the dataset holds it, the echo's answer to it and a made-up model's answer, both as records of the exchange format. Section [Samples](#samples) explains them.
 - **The shared run.** GPT-4's greedy answers to all 164 tasks, from EvalPlus's release [v0.1.0](https://github.com/evalplus/evalplus/releases/tag/v0.1.0) of 3 May 2023, "Pre-Generated LLM Code Samples for HumanEval+", which EvalPlus published for reuse. Every group grades the same answers, so your counts can be set beside the other groups' and beside EvalPlus's [leaderboard](https://evalplus.github.io/leaderboard.html), which lists "GPT-4 (May 2023)" with 88.4 on HumanEval and 79.3 on HumanEval+ (read 29 November 2026): 145 and 130 of 164 tasks.
 
 ## What to deliver, in this order
@@ -70,11 +71,13 @@ Stop the command in the middle and run it again: it must continue, not start ove
 ### 2. The tests
 
 - A runner executes an answer's code with the base tests or the plus tests, in a child process of the runner environment, with a time limit per task, in a fresh temporary folder, and with an environment that holds no key. Never in the back end's process.
-- An extraction that cuts the code out of an answer's content, never out of its reasoning, with a version of its own that enters your verdict identity (`HUMANEVAL.md`, sections 7 and 10).
+- The extraction: the starter's `extract_code` in `humaneval/extract.py` cuts the code out of an answer's content with three minimal rules, never out of its reasoning. Use it, find the answers it gets wrong, and improve it; its version enters your verdict identity (`HUMANEVAL.md`, sections 6, 7 and 10). [Samples](#samples) shows two answers and the code in each.
 - On the echo run: base 164 of 164 and plus 163 of 163. One task is left out of plus: find out why, and say so in your README.
 - The shared run, graded with both oracles. Its failures are real, among them a program that does not parse. Compare your counts with EvalPlus's published ones, and explain any difference.
 - Each verdict is stored with its cause, from the vocabulary in `humaneval/vocabulary.py`, and beside the run, so that a later step only reads it. Store it under a verdict identity: a corrected runner or a longer time limit grades again without generating again.
 - pass@1 per oracle, over the tasks both sides share, with the denominator named. A second grading of the same run grades nothing again.
+
+**A good answer in the wrong form.** The tests call a Python function; a model answers with text. An answer can be right as text and still be lost on the way: when its form is not what your extraction expects, it gives no code or the wrong code, and the verdict blames the model for your parser's failure. Two forms the starter's rules miss: closing backticks right after the last line of code, and an example before the function. Such false zeros change your counts and every comparison built on them, so look at the failures your extraction causes before you trust a number. A coding agent does not need this guess: question 1 asks how it gets code into a file.
 
 Ruff's security rules will flag your runner: `S603` for starting a process, `S102` for `exec`. That is expected. Suppress them only line by line, with a reason, as `HUMANEVAL.md`, section 6, shows.
 
@@ -84,6 +87,8 @@ Ruff's security rules will flag your runner: `S603` for starting a process, `S10
 The echo answers every task with its own reference solution. If your runner passes fewer than 164 of 164 base tasks for it, the fault is in your extraction, your runner or your runner environment, never in the model: look at the causes of the failures first.
 
 If your plus count for the shared run is the same as your base count, or higher, check which file's `test` field you grade as plus. HumanEval+ has many more inputs per task than HumanEval; they must be able to fail an answer that passes base.
+
+If many answers of one model fail with `no_code`, `syntax_error` or `missing_entry_point`, open a few of them: if the code is right and only its form is unusual, the fault is your extraction's, not the model's.
 
 If a base test fails with a `NameError` for a function that the task's prompt defines, such as `encode_cyclic` in HumanEval/38, the model is not at fault: check what your runner executes.
 
@@ -155,7 +160,7 @@ If your provenance line names the checkpoint NVIDIA Build served, check where th
 5. **Which tasks you run:** at least 20, or all 164.
 6. **Your HTTP client:** Requests or the OpenAI SDK, with automatic retries switched off.
 7. **At least two items from the menu**, and any extras.
-8. **A small research question** that you answer with your own tool in the presentation. From this list, or your own: Does plus change which model is ahead? Where do Nemotron and GPT-4 fail differently, and whose fault is it? Why do your counts for GPT-4 differ from EvalPlus's? How far does pass@1 move between greedy and the card's sampling? Is temperature 0 deterministic on your route? Does the same model answer the same on two routes?
+8. **A small research question** that you answer with your own tool in the presentation. From this list, or your own: Does plus change which model is ahead? Where do Nemotron and GPT-4 fail differently, and whose fault is it? Why do your counts for GPT-4 differ from EvalPlus's? How far does pass@1 move between greedy and the card's sampling? Is temperature 0 deterministic on your route? Does the same model answer the same on two routes? How many good answers of a model does the starter's extraction lose?
 
 ## What your runner does not protect
 
@@ -180,8 +185,59 @@ Each group presents in class, in 10 minutes, from its own repository, live: the 
 4. **Show the AI-use log:** two or three prompts, and what you took from them.
 5. **Answer your research question** with your tool.
 
+## Samples
+
+[samples/](samples/) shows one task, HumanEval/0, on its way to the tests. Use the files in your own tests: they need no network and no download.
+
+- [humaneval_0_task.json](samples/humaneval_0_task.json): the task's `task_id`, `prompt`, `entry_point` and `canonical_solution`, as all three HumanEval+ files of release v0.1.10 hold them. Each file holds further fields, among them the tests: which file and which field hold which tests is yours to find out.
+- [humaneval_0_answer_echo.json](samples/humaneval_0_answer_echo.json): the echo's answer to the task, as one record of `answers.jsonl` in the exchange format (`HUMANEVAL.md`, section 7). Its texts are real: the request that the template `humaneval-chat-v1` builds from the prompt, and the body that `echo_completion` returns. Only its time is an example.
+- [humaneval_0_answer_made_up.json](samples/humaneval_0_answer_made_up.json): a made-up chat model's answer to the same task, in the same format: a first attempt that failed with HTTP 429, then an answer on the next call. Every value in it is invented; no model wrote it.
+
+In the dataset's files and in `answers.jsonl`, each record is one line of JSON; the samples are spread over several lines for reading. Both answers carry the same `prompt_sha256`, the SHA-256 of the UTF-8 bytes of the task's prompt: a value to check your own code against.
+
+The starter's `extract_code` cuts the code out of an answer's `content`. Out of the echo's answer, that is the task's prompt followed by its reference solution:
+
+```python
+from typing import List
+
+
+def has_close_elements(numbers: List[float], threshold: float) -> bool:
+    """ Check if in given list of numbers, are any two numbers closer to each other than
+    given threshold.
+    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)
+    False
+    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)
+    True
+    """
+
+
+    sorted_numbers = sorted(numbers)
+    for i in range(len(sorted_numbers) - 1):
+        if sorted_numbers[i + 1] - sorted_numbers[i] < threshold:
+            return True
+    return False
+
+```
+
+Out of the made-up answer, it is the code between the fences, without the sentences around them:
+
+```python
+from typing import List
+
+
+def has_close_elements(numbers: List[float], threshold: float) -> bool:
+    for i, first in enumerate(numbers):
+        for second in numbers[i + 1:]:
+            if abs(first - second) < threshold:
+                return True
+    return False
+```
+
+The tests call the function that `entry_point` names. With a correct extraction and runner, the echo's answer passes the base and the plus tests of HumanEval/0. What else your runner needs around the code to run it against the tests is part of step 2.
+
 ## Sources and licences
 
 - HumanEval+ is published by EvalPlus under the Apache-2.0 licence, release v0.1.10 of [evalplus/humanevalplus_release](https://github.com/evalplus/humanevalplus_release/releases/tag/v0.1.10). It extends OpenAI's HumanEval, published under the MIT licence in [openai/human-eval](https://github.com/openai/human-eval).
+- `samples/humaneval_0_task.json` holds four fields of HumanEval/0 from `HumanEvalPlus.jsonl.gz` of that release, Apache-2.0; the task itself comes from OpenAI's HumanEval, MIT. The echo's answer in `samples/` is built from that task by the starter's `echo.py`; the made-up answer is the course's own invention.
 - The shared run and the further sample sets are EvalPlus's, from the release [v0.1.0](https://github.com/evalplus/evalplus/releases/tag/v0.1.0) of [evalplus/evalplus](https://github.com/evalplus/evalplus), Apache-2.0.
 - Liu, Xia, Wang and Zhang, [Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation](https://arxiv.org/abs/2305.01210), NeurIPS 2023, introduces HumanEval+.
